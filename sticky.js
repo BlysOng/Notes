@@ -1,0 +1,14 @@
+const A=window.api,id=new URLSearchParams(location.search).get('id'),ed=document.getElementById('ed');let n,t;
+const ink=c=>{const v=parseInt(c.slice(1),16);return .299*(v>>16)+.587*(v>>8&255)+.114*(v&255)<110?'#e8f1f5':'#111'};
+const paint=()=>{document.body.style.background=n.color;document.body.style.color=ink(n.color);document.getElementById('c').value=n.color;document.getElementById('t').textContent=n.title||'Sticky'};
+let d=0;const save=()=>{if(!d)return;d=0;n.html=ed.innerHTML;n.updated=Date.now();A.invoke('save',n)};
+const sched=()=>{d=1;clearTimeout(t);t=setTimeout(save,400)};
+(async()=>{n=(await A.invoke('notes')).find(x=>x.id===id);paint();ed.innerHTML=n.html})();
+ed.oninput=sched;
+document.getElementById('c').oninput=e=>{n.color=e.target.value;paint();sched()};
+document.getElementById('pin').onclick=async e=>{e.target.style.opacity=(await A.invoke('pin'))?1:.4};
+document.getElementById('x').onclick=()=>{save();A.invoke('closeme')};
+ed.addEventListener('paste',e=>{e.preventDefault();const im=[...e.clipboardData.items].find(i=>i.type.startsWith('image/'));
+ if(!im)return document.execCommand('insertText',false,e.clipboardData.getData('text/plain'));
+ const r=new FileReader;r.onload=()=>{document.execCommand('insertImage',false,r.result);sched()};r.readAsDataURL(im.getAsFile())});
+A.on('upd',m=>{if(m.id===id){n=m;if(document.activeElement!==ed){ed.innerHTML=n.html}paint()}});
